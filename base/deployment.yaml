@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: local-path-provisioner
+  namespace: storage-system
+  labels:
+    app: local-path-provisioner
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: local-path-provisioner
+  template:
+    metadata:
+      labels:
+        app: local-path-provisioner
+    spec:
+      serviceAccountName: local-path-provisioner
+      containers:
+        - name: provisioner
+          image: rancher/local-path-provisioner:v0.0.27
+          imagePullPolicy: IfNotPresent
+          command:
+            - local-path-provisioner
+            - --debug
+            - start
+            - --config
+            - /etc/local-path-config/config.json
+            - --provisioner-name
+            - rancher.io/local-path
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          volumeMounts:
+            - name: config
+              mountPath: /etc/local-path-config
+            - name: mountpoints
+              mountPath: /mnt
+      volumes:
+        - name: config
+          configMap:
+            name: local-path-config
+        - name: mountpoints
+          hostPath:
+            path: /mnt
+            type: Directory

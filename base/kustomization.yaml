@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: storage-system
+
+resources:
+  - namespace.yaml
+  - rbac/rbac.yaml
+  - config/configmap.yaml
+  - deployment.yaml
+  - storage-classes/storageclass.yaml
+  - storage-classes/storageclass-fast.yaml
+  - storage-classes/storageclass-bulk.yaml
+  - storage-classes/storageclass-ram.yaml
